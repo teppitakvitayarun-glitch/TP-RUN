@@ -223,9 +223,22 @@
               TP RUN 60 YEARS<br>ONE JOURNEY
             </h1>
             
-            <p class="text-xl sm:text-2xl text-slate-600 mb-12 leading-relaxed font-medium max-w-2xl mx-auto" id="homeSlogan">
+            <p class="text-xl sm:text-2xl text-slate-600 mb-8 leading-relaxed font-medium max-w-2xl mx-auto" id="homeSlogan">
               “60 ปีแห่งความภาคภูมิใจ…ก้าวไปด้วยกัน” ขอเชิญร่วมเป็นส่วนหนึ่งของงานวิ่งการกุศลที่ยิ่งใหญ่ที่สุดแห่งปี
             </p>
+
+            <!-- กล่องประกาศแจ้งเตือนเมื่อปิดรับสมัคร -->
+            <div id="regClosedBanner" class="hidden max-w-2xl mx-auto mb-10 bg-red-50/95 backdrop-blur-sm border-2 border-red-200 rounded-[1.5rem] p-6 shadow-lg text-left flex items-start gap-4 animate-[fadeIn_0.4s_ease-out]">
+              <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-2xl shrink-0 mt-0.5 shadow-inner">
+                <i class="fa-solid fa-bullhorn"></i>
+              </div>
+              <div>
+                <h4 class="font-black text-red-800 text-lg mb-1">ประกาศแจ้งเตือน</h4>
+                <p id="regClosedBannerText" class="text-red-700 font-medium leading-relaxed text-base">
+                  ขณะนี้ปิดรับสมัครออนไลน์เรียบร้อยแล้ว ขอบคุณทุกท่านที่ให้ความสนใจเข้าร่วมกิจกรรม
+                </p>
+              </div>
+            </div>
             
             <div class="flex flex-col sm:flex-row justify-center gap-6">
               <!-- Glowing Button -->
@@ -865,16 +878,22 @@
                     <i class="fa-solid fa-pen-to-square text-brand-500"></i> ข้อมูลหลัก
                   </h4>
                   
-                  <!-- สวิตช์เปิด-ปิดรับสมัคร -->
-                  <div class="bg-white p-5 rounded-2xl border border-slate-200 flex items-center justify-between shadow-sm">
-                    <div>
-                      <div class="font-bold text-slate-800 text-base">สถานะการรับสมัครออนไลน์</div>
-                      <div class="text-xs text-slate-500 mt-0.5">ปิดเพื่อระงับการกรอกฟอร์มสำหรับบุคคลทั่วไป</div>
+                  <!-- สวิตช์เปิด-ปิดรับสมัคร และช่องข้อความประกาศ -->
+                  <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4 shadow-sm">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <div class="font-bold text-slate-800 text-base">สถานะการรับสมัครออนไลน์</div>
+                        <div class="text-xs text-slate-500 mt-0.5">ปิดเพื่อระงับการกรอกฟอร์มสำหรับบุคคลทั่วไป</div>
+                      </div>
+                      <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="cfgRegOpen" class="sr-only peer" checked>
+                        <div class="w-14 h-7 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-emerald-500"></div>
+                      </label>
                     </div>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                      <input type="checkbox" id="cfgRegOpen" class="sr-only peer" checked>
-                      <div class="w-14 h-7 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-emerald-500"></div>
-                    </label>
+                    <div class="pt-3 border-t border-slate-100">
+                      <label class="block text-xs font-bold text-slate-600 mb-2">ข้อความประกาศบนหน้าแรก (แสดงเมื่อปิดรับสมัคร)</label>
+                      <textarea id="cfgClosedMsg" rows="2" class="text-sm" placeholder="ระบุข้อความแจ้งเตือนผู้เข้าชม..."></textarea>
+                    </div>
                   </div>
 
                   <div>
@@ -1177,7 +1196,8 @@
     const STAFF_PASSCODE = "tprun2026";
     let recordsCache = [];
     let config = {
-      isRegOpen: true, // เปลี่ยนเป็น false หากต้องการปิดทันทีตั้งแต่โหลดหน้าเว็บ
+      isRegOpen: true,
+      closedMessage: "ขณะนี้ปิดรับสมัครออนไลน์เรียบร้อยแล้ว ขอบคุณทุกท่านที่ให้ความสนใจเข้าร่วมกิจกรรม",
       gasUrl: "", workerUrl: "https://tprun-2026.teppitakvitayarun.workers.dev/api/notify", eventName: "TP RUN 2026", slogan: "“60 ปีแห่งความภาคภูมิใจ…ก้าวไปด้วยกัน”",
       price5: 400, price10: 500, priceVIP: 1000,
       logoUrl: "", homeBgUrl: "", map5Url: "", map10Url: "",
@@ -1264,12 +1284,11 @@
     function toggleMobileMenu() { document.getElementById('mobileMenu').classList.toggle('hidden'); }
 
     function showView(id) {
-      // ตรวจสอบสถานะปิดรับสมัคร (ยกเว้นเจ้าหน้าที่ที่ล็อกอินอยู่)
       if (id === 'register' && config.isRegOpen === false && !isStaff) {
         Swal.fire({
           icon: 'info',
           title: 'ปิดรับสมัครแล้ว',
-          text: 'ขออภัย ขณะนี้ระบบได้ปิดรับสมัครออนไลน์เรียบร้อยแล้ว',
+          text: config.closedMessage || 'ขออภัย ขณะนี้ระบบได้ปิดรับสมัครออนไลน์เรียบร้อยแล้ว',
           confirmButtonColor: '#e11d48',
           confirmButtonText: 'รับทราบ'
         });
@@ -1418,8 +1437,18 @@
         if(document.getElementById('ftFacebook')) document.getElementById('ftFacebook').textContent = config.footer.facebook;
       }
 
-      // จัดการการแสดงผลปุ่มสมัครตามสถานะเปิด-ปิดรับสมัคร
+      // ควบคุมกล่องประกาศแจ้งเตือนและปุ่มสมัครตามสถานะเปิด-ปิดรับสมัคร
       const isOpen = config.isRegOpen !== false;
+      const closedBanner = document.getElementById('regClosedBanner');
+      const closedBannerText = document.getElementById('regClosedBannerText');
+
+      if (!isOpen) {
+        closedBanner.classList.remove('hidden');
+        closedBannerText.textContent = config.closedMessage || "ขณะนี้ปิดรับสมัครออนไลน์เรียบร้อยแล้ว ขอบคุณทุกท่านที่ให้ความสนใจเข้าร่วมกิจกรรม";
+      } else {
+        closedBanner.classList.add('hidden');
+      }
+
       document.querySelectorAll('[data-reg-btn]').forEach(btn => {
         const type = btn.getAttribute('data-reg-btn');
         if (!isOpen && !isStaff) {
@@ -1598,7 +1627,7 @@
     document.getElementById('regForm').addEventListener('submit', async function(e) {
       e.preventDefault();
       if (config.isRegOpen === false && !isStaff) {
-        Swal.fire({ icon: 'error', title: 'ปิดรับสมัครแล้ว', text: 'ไม่สามารถส่งข้อมูลได้เนื่องจากระบบปิดรับสมัครแล้ว', confirmButtonColor: '#e11d48' });
+        Swal.fire({ icon: 'error', title: 'ปิดรับสมัครแล้ว', text: config.closedMessage || 'ไม่สามารถส่งข้อมูลได้เนื่องจากระบบปิดรับสมัครแล้ว', confirmButtonColor: '#e11d48' });
         return;
       }
       if(!validateStep(3)) return; 
@@ -2051,6 +2080,7 @@
 
     function fillAdminSettings() {
       document.getElementById('cfgRegOpen').checked = config.isRegOpen !== false;
+      document.getElementById('cfgClosedMsg').value = config.closedMessage || "ขณะนี้ปิดรับสมัครออนไลน์เรียบร้อยแล้ว ขอบคุณทุกท่านที่ให้ความสนใจเข้าร่วมกิจกรรม";
       document.getElementById('cfgGas').value = config.gasUrl || '';
       document.getElementById('cfgWorkerUrl').value = config.workerUrl || '';
       document.getElementById('cfgTitle').value = config.eventName || '';
@@ -2074,6 +2104,7 @@
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึก...'; btn.disabled = true;
 
       config.isRegOpen = document.getElementById('cfgRegOpen').checked;
+      config.closedMessage = document.getElementById('cfgClosedMsg').value.trim() || "ขณะนี้ปิดรับสมัครออนไลน์เรียบร้อยแล้ว ขอบคุณทุกท่านที่ให้ความสนใจเข้าร่วมกิจกรรม";
       config.gasUrl = document.getElementById('cfgGas').value.trim();
       config.workerUrl = document.getElementById('cfgWorkerUrl').value.trim();
       config.eventName = document.getElementById('cfgTitle').value.trim();
